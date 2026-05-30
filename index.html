@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>परिवार परिचय — Ansari Parivaar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@300;400;600;700;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f0f0f;
+            --bg2: #1a1a1a;
+            --card: #1e1e1e;
+            --card2: #262626;
+            --fg: #f5f0e8;
+            --fg2: #c9c0b0;
+            --muted: #7a7265;
+            --accent: #d4a24e;
+            --accent2: #e8c171;
+            --green: #4a8c5c;
+            --green2: #3a7049;
+            --border: #333028;
+            --red: #c0392b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .font-display { font-family: 'Playfair Display', serif; }
+
+        /* बैकग्राउंड एनिमेशन */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 600px 400px at 20% 30%, rgba(212,162,78,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 500px 500px at 80% 70%, rgba(74,140,92,0.05) 0%, transparent 70%),
+                radial-gradient(ellipse 300px 300px at 50% 50%, rgba(212,162,78,0.03) 0%, transparent 70%);
+        }
+
+        .floating-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            animation: orbFloat 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes orbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(30px, -40px) scale(1.1); }
+            50% { transform: translate(-20px, 20px) scale(0.95); }
+            75% { transform: translate(40px, 30px) scale(1.05); }
+        }
+
+        /* हीरो सेक्शन */
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--accent2), var(--accent), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            color: var(--fg2);
+            font-weight: 300;
+        }
+
+        /* सर्च बार */
+        .search-container {
+            position: relative;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 60px 18px 24px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            background: var(--card);
+            color: var(--fg);
+            font-size: 1.1rem;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(212,162,78,0.15), 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .search-input::placeholder { color: var(--muted); }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: var(--bg);
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover { transform: translateY(-50%) scale(1.08); }
+
+        /* सुझाव ड्रॉपडाउन */
+        .suggestions {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+        }
+
+        .suggestions.active { display: block; }
+
+        .suggestion-item {
+            padding: 14px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background: var(--card2); }
+
+        .suggestion-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent), var(--green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: var(--bg);
+        }
+
+        /* कार्ड */
+        .info-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            animation: cardIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        @keyframes cardIn {
+            0% { opacity: 0; transform: translateY(40px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .card-header {
+            padding: 28px 28px 20px;
+            background: linear-gradient(135deg, rgba(212,162,78,0.12), rgba(74,140,92,0.08));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--accent), var(--green));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.8rem;
+            color: var(--bg);
+            box-shadow: 0 4px 20px rgba(212,162,78,0.3);
+        }
+
+        .card-body { padding: 24px 28px 28px; }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(51,48,40,0.5);
+        }
+
+        .info-row:last-child { border-bottom: none; }
+
+        .info-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: var(--card2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .info-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .info-value { font-size: 1rem; color: var(--fg); font-weight: 600; margin-top: 2px; }
+
+        /* बटन */
+        .btn-primary {
+            padding: 14px 32px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: var(--bg);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(212,162,78,0.3); }
+
+        .btn-outline {
+            padding: 14px 32px;
+            border-radius: 14px;
+            border: 2px solid var(--accent);
+            background: transparent;
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-outline:hover { background: rgba(212,162,78,0.1); }
+
+        .btn-green {
+            padding: 14px 32px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--green), var(--green2));
+            color: var(--fg);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-green:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(74,140,92,0.3); }
+
+        /* मोडल */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-box {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalIn {
+            0% { opacity: 0; transform: scale(0.9) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 24px 28px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            background: var(--card2);
+            color: var(--fg2);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover { background: var(--red); color: white; }
+        .modal-body { padding: 24px 28px 28px; }
+
+        .form-group { margin-bottom: 18px; }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            background: var(--bg2);
+            color: var(--fg);
+            font-size: 1rem;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(212,162,78,0.1);
+        }
+
+        /* Google लॉगिन बटन */
+        .google-btn {
+            width: 100%;
+            padding: 14px 24px;
+            border-radius: 14px;
+            border: 2px solid var(--border);
+            background: var(--bg2);
+            color: var(--fg);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .google-btn:hover {
+            border-color: var(--accent);
+            background: var(--card2);
+            transform: translateY(-1px);
+        }
+
+        .google-logo {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* टोस्ट */
+        .toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            padding: 16px 24px;
+            border-radius: 14px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--fg);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: toastIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+            max-width: 380px;
+        }
+
+        .toast.success { border-left: 4px solid var(--green); }
+        .toast.error { border-left: 4px solid var(--red); }
+        .toast.info { border-left: 4px solid var(--accent); }
+
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translateX(60px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            0% { opacity: 1; transform: translateX(0); }
+            100% { opacity: 0; transform: translateX(60px); }
+        }
+
+        /* मेंबर ग्रिड */
+        .member-chip {
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .member-chip:hover {
+            border-color: var(--accent);
+            background: var(--card2);
+            transform: translateY(-2px);
+        }
+
+        .member-chip.active {
+            border-color: var(--accent);
+            background: rgba(212,162,78,0.1);
+        }
+
+        .chip-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        /* स्टैट्स */
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent2), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* लॉगिन यूजर बैज */
+        .user-badge {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            border-radius: 12px;
+            background: rgba(74,140,92,0.15);
+            border: 1px solid var(--green);
+        }
+
+        .user-badge.active { display: flex; }
+
+        .user-avatar-sm {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--green), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.7rem;
+            color: var(--bg);
+        }
+
+        /* फुटर */
+        .site-footer {
+            border-top: 1px solid var(--border);
+            background: var(--bg2);
+        }
+
+        /* स्क्रॉलबार */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+        /* पार्टिकल कैनवास */
+        #particleCanvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .floating-orb, .info-card, .toast { animation: none !important; }
+            .info-card:hover { transform: none; }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2rem; }
+            .card-header { padding: 20px; }
+            .card-body { padding: 18px 20px 22px; }
+            .modal-box { margin: 10px; border-radius: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- बैकग्राउंड इफेक्ट्स -->
+    <div class="bg-pattern"></div>
+    <div class="floating-orb" style="width:300px;height:300px;background:rgba(212,162,78,0.08);top:10%;left:5%;animation-delay:0s;"></div>
+    <div class="floating-orb" style="width:250px;height:250px;background:rgba(74,140,92,0.06);top:60%;right:5%;animation-delay:-7s;"></div>
+    <div class="floating-orb" style="width:200px;height:200px;background:rgba(212,162,78,0.05);bottom:10%;left:40%;animation-delay:-14s;"></div>
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- टोस्ट कंटेनर -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- नेविगेशन -->
+    <nav style="position:sticky;top:0;z-index:100;background:rgba(15,15,15,0.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);">
+        <div style="max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--green));display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--bg);font-size:1.1rem;">A</div>
+                <div>
+                    <div style="font-weight:700;font-size:1rem;line-height:1.2;">Ansari Parivaar</div>
+                    <div style="font-size:0.7rem;color:var(--muted);">परिवार परिचय</div>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:14px;">
+                <div class="user-badge" id="userBadge">
+                    <div class="user-avatar-sm" id="userAvatarSm">U</div>
+                    <span style="font-size:0.85rem;font-weight:600;" id="userNameNav">User</span>
+                    <button onclick="logoutUser()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:0.8rem;margin-left:4px;" title="लॉगआउट"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+                <button class="btn-primary" onclick="openAddModal()" style="padding:10px 20px;font-size:0.85rem;">
+                    <i class="fas fa-plus"></i> जानकारी जोड़ें
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- मुख्य कंटेंट -->
+    <main style="position:relative;z-index:1;">
+
+        <!-- हीरो सेक्शन -->
+        <section style="max-width:1200px;margin:0 auto;padding:80px 24px 40px;text-align:center;">
+            <div style="display:inline-block;padding:6px 18px;border-radius:20px;background:rgba(212,162,78,0.1);border:1px solid rgba(212,162,78,0.2);color:var(--accent);font-size:0.8rem;font-weight:600;margin-bottom:24px;letter-spacing:1px;">
+                <i class="fas fa-home" style="margin-right:6px;"></i> मंडेया, चतरपुर, पलामू, झारखंड
+            </div>
+            <h1 class="hero-title font-display">Ansari Parivaar</h1>
+            <p class="hero-subtitle" style="margin-top:16px;max-width:600px;margin-left:auto;margin-right:auto;">
+                हमारे परिवार के सदस्यों की जानकारी यहाँ उपलब्ध है। नाम डालें और सारी जानकारी पाएं।
+            </p>
+
+            <!-- सर्च बार -->
+            <div style="margin-top:40px;">
+                <div class="search-container">
+                    <input type="text" class="search-input" id="searchInput" placeholder="नाम लिखें... जैसे: Arif, Saqib, Azhar" autocomplete="off" aria-label="सदस्य खोजें">
+                    <button class="search-btn" onclick="searchMember()" aria-label="खोजें"><i class="fas fa-search"></i></button>
+                    <div class="suggestions" id="suggestions"></div>
+                </div>
+            </div>
+
+            <!-- क्विक एक्सेस चिप्स -->
+            <div style="margin-top:32px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;" id="memberChips"></div>
+        </section>
+
+        <!-- स्टैट्स -->
+        <section style="max-width:1200px;margin:0 auto;padding:20px 24px 40px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-number" id="statTotal">6</div>
+                    <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">कुल सदस्य</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statFamily">2</div>
+                    <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">परिवार शाखा</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statVillage">1</div>
+                    <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">गाँव</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="statState">1</div>
+                    <div style="color:var(--muted);font-size:0.8rem;margin-top:4px;">राज्य</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- परिणाम सेक्शन -->
+        <section style="max-width:1200px;margin:0 auto;padding:0 24px 80px;" id="resultSection">
+            <div id="resultContainer"></div>
+        </section>
+
+    </main>
+
+    <!-- फुटर -->
+    <footer class="site-footer" style="position:relative;z-index:1;">
+        <div style="max-width:1200px;margin:0 auto;padding:40px 24px;text-align:center;">
+            <div style="color:var(--muted);font-size:0.85rem;">
+                <i class="fas fa-heart" style="color:var(--accent);margin:0 4px;"></i> Ansari Parivaar — परिवार परिचय पोर्टल
+            </div>
+            <div style="color:var(--border);font-size:0.75rem;margin-top:8px;">मंडेया, चतरपुर, पलामू, झारखंड, भारत</div>
+        </div>
+    </footer>
+
+    <!-- Google लॉगिन मोडल -->
+    <div class="modal-overlay" id="loginModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-weight:700;font-size:1.2rem;">लॉगिन करें</h3>
+                <button class="modal-close" onclick="closeLoginModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="color:var(--fg2);margin-bottom:24px;font-size:0.95rem;">जानकारी जोड़ने के लिए पहले लॉगिन करें</p>
+                <button class="google-btn" onclick="googleLogin()">
+                    <span class="google-logo">
+                        <svg width="24" height="24" viewBox="0 0 24 24">
+                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/>
+                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                        </svg>
+                    </span>
+                    Google से लॉगिन करें
+                </button>
+                <div style="text-align:center;margin:20px 0;color:var(--muted);font-size:0.85rem;">— या —</div>
+                <div class="form-group">
+                    <label class="form-label">अपना नाम लिखें</label>
+                    <input type="text" class="form-input" id="guestNameInput" placeholder="आपका नाम">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">ईमेल (वैकल्पिक)</label>
+                    <input type="email" class="form-input" id="guestEmailInput" placeholder="example@gmail.com">
+                </div>
+                <button class="btn-green" onclick="guestLogin()" style="width:100%;justify-content:center;">
+                    <i class="fas fa-user"></i> गेस्ट लॉगिन
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- जानकारी जोड़ें मोडल -->
+    <div class="modal-overlay" id="addModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3 style="font-weight:700;font-size:1.2rem;">नई जानकारी जोड़ें</h3>
+                <button class="modal-close" onclick="closeAddModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">पूरा नाम</label>
+                    <input type="text" class="form-input" id="addName" placeholder="पूरा नाम लिखें">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">पिता का नाम</label>
+                    <input type="text" class="form-input" id="addFather" placeholder="पिता का नाम">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">माता का नाम</label>
+                    <input type="text" class="form-input" id="addMother" placeholder="माता का नाम">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">दादा का नाम</label>
+                    <input type="text" class="form-input" id="addGrandfather" placeholder="दादा का नाम">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">पता / गाँव</label>
+                    <input type="text" class="form-input" id="addAddress" placeholder="गाँव / मोहल्ला">
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                    <div class="form-group">
+                        <label class="form-label">जिला</label>
+                        <input type="text" class="form-input" id="addDistrict" placeholder="जिला">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">राज्य</label>
+                        <input type="text" class="form-input" id="addState" placeholder="राज्य">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">देश</label>
+                    <input type="text" class="form-input" id="addCountry" placeholder="देश" value="India">
+                </div>
+                <button class="btn-primary" onclick="saveMember()" style="width:100%;justify-content:center;margin-top:8px;">
+                    <i class="fas fa-save"></i> जानकारी सेव करें
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== परिवार का डेटा =====
+        const defaultMembers = [
+            {
+                name: "Arif Iqbal",
+                father: "Abrara Ahmad",
+                mother: "Samida Khatun",
+                grandfather: "Amin Ansari",
+                address: "Mandeya",
+                district: "Chhatarpur",
+                fullDistrict: "Chhatarpur, Palamu",
+                state: "Jharkhand",
+                country: "India",
+                family: "Abrara Ahmad Parivaar"
+            },
+            {
+                name: "Saqib Iqbal",
+                father: "Abrara Ahmad",
+                mother: "Samida Khatun",
+                grandfather: "Amin Ansari",
+                address: "Mandeya",
+                district: "Chhatarpur",
+                fullDistrict: "Chhatarpur, Palamu",
+                state: "Jharkhand",
+                country: "India",
+                family: "Abrara Ahmad Parivaar"
+            },
+            {
+                name: "Atif Iqbal",
+                father: "Abrara Ahmad",
+                mother: "Samida Khatun",
+                grandfather: "Amin Ansari",
+                address: "Mandeya",
+                district: "Chhatarpur",
+                fullDistrict: "Chhatarpur, Palamu",
+                state: "Jharkhand",
+                country: "India",
+                family: "Abrara Ahmad Parivaar"
+            },
+            {
+                name: "Azhar Iqbal",
+                father: "Anwar Raza",
+                mother: "Unknown",
+                grandfather: "Amin Ansari",
+                address: "Mandeya",
+                district: "Chhatarpur",
+                fullDistrict: "Chhatarpur, Palamu",
+                state: "Jharkhand",
+                country: "India",
+                family: "Anwar Raza Parivaar"
+            },
+            {
+                name: "Athar Iqbal",
+                father: "Anwar Raza",
+                mother: "Unknown",
+                grandfather: "Amin Ansari",
+                address: "Mandeya",
+                district: "Chhatarpur",
+                fullDistrict: "Chhatarpur, Palamu",
+                state: "Jharkhand",
+                country: "India",
+                family: "Anwar Raza Parivaar"
+            },
+            {
+                name: "Qamar Iqbal",
+                father: "Anwar Raza",
+                mother: "Unknown",
+                grandfather: "Amin Ansari",
+                address: "Mandeya",
+                district: "Chhatarpur",
+                fullDistrict: "Chhatarpur, Palamu",
+                state: "Jharkhand",
+                country: "India",
+                family: "Anwar Raza Parivaar"
+            }
+        ];
+
+        // localStorage से यूजर जोड़ा हुआ डेटा लोड करें
+        let customMembers = JSON.parse(localStorage.getItem('customMembers') || '[]');
+        let allMembers = [...defaultMembers, ...customMembers];
+        let loggedInUser = JSON.parse(localStorage.getItem('loggedInUser') || 'null');
+
+        // ===== पार्टिकल सिस्टम =====
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let mouseX = 0, mouseY = 0;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // माउस ट्रैकिंग
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.4 + 0.1;
+                this.color = Math.random() > 0.5 ? '212,162,78' : '74,140,92';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                // माउस से थोड़ा आकर्षण
+                const dx = mouseX - this.x;
+                const dy = mouseY - this.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 200) {
+                    this.x += dx * 0.0005;
+                    this.y += dy * 0.0005;
+                    this.opacity = Math.min(0.6, this.opacity + 0.01);
+                } else {
+                    this.opacity = Math.max(0.1, this.opacity - 0.005);
+                }
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, Math.max(0.5, this.size), 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color},${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        // पार्टिकल्स बनाएं
+        for (let i = 0; i < 60; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            // पास वाले पार्टिकल्स को जोड़ें
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(212,162,78,${0.06 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        // prefers-reduced-motion चेक
+        const motionOk = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (motionOk) animateParticles();
+
+        // ===== सर्च सिस्टम =====
+        const searchInput = document.getElementById('searchInput');
+        const suggestionsEl = document.getElementById('suggestions');
+
+        searchInput.addEventListener('input', function () {
+            const query = this.value.trim().toLowerCase();
+            if (query.length === 0) {
+                suggestionsEl.classList.remove('active');
+                return;
+            }
+            const matches = allMembers.filter(m => m.name.toLowerCase().includes(query));
+            if (matches.length === 0) {
+                suggestionsEl.innerHTML = '<div style="padding:16px 20px;color:var(--muted);text-align:center;">कोई परिणाम नहीं मिला</div>';
+                suggestionsEl.classList.add('active');
+                return;
+            }
+            suggestionsEl.innerHTML = matches.map(m => `
+                <div class="suggestion-item" onclick="showMember('${m.name}')">
+                    <div class="suggestion-avatar">${m.name.charAt(0)}</div>
+                    <div>
+                        <div style="font-weight:600;">${m.name}</div>
+                        <div style="font-size:0.75rem;color:var(--muted);">${m.father} • ${m.address}</div>
+                    </div>
+                </div>
+            `).join('');
+            suggestionsEl.classList.add('active');
+        });
+
+        searchInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') searchMember();
+        });
+
+        // बाहर क्लिक करने पर सुझाव बंद
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.search-container')) {
+                suggestionsEl.classList.remove('active');
+            }
+        });
+
+        function searchMember() {
+            const query = searchInput.value.trim().toLowerCase();
+            suggestionsEl.classList.remove('active');
+            if (!query) {
+                showToast('कृपया एक नाम लिखें', 'error');
+                return;
+            }
+            const matches = allMembers.filter(m => m.name.toLowerCase().includes(query));
+            if (matches.length === 0) {
+                showToast('यह नाम नहीं मिला', 'error');
+                document.getElementById('resultContainer').innerHTML = `
+                    <div style="text-align:center;padding:60px 20px;">
+                        <i class="fas fa-search" style="font-size:3rem;color:var(--border);margin-bottom:16px;display:block;"></i>
+                        <div style="font-size:1.2rem;font-weight:600;color:var(--fg2);">कोई जानकारी नहीं मिली</div>
+                        <div style="color:var(--muted);margin-top:8px;">क्या आप नई जानकारी जोड़ना चाहेंगे?</div>
+                        <button class="btn-outline" onclick="openAddModal()" style="margin-top:20px;">
+                            <i class="fas fa-plus"></i> जानकारी जोड़ें
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            displayResults(matches);
+        }
+
+        function showMember(name) {
+            searchInput.value = name;
+            suggestionsEl.classList.remove('active');
+            const member = allMembers.filter(m => m.name.toLowerCase() === name.toLowerCase());
+            if (member.length > 0) displayResults(member);
+        }
+
+        function displayResults(members) {
+            const container = document.getElementById('resultContainer');
+            container.innerHTML = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px;">
+                    ${members.map(m => createCard(m)).join('')}
+                </div>
+            `;
+            // स्क्रॉल करें
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function createCard(m) {
+            const initials = m.name.split(' ').map(w => w[0]).join('').substring(0, 2);
+            const motherDisplay = m.mother === 'Unknown'
+                ? '<span style="color:var(--muted);font-style:italic;">अज्ञात</span>'
+                : m.mother;
+
+            return `
+                <div class="info-card">
+                    <div class="card-header">
+                        <div style="display:flex;align-items:center;gap:18px;">
+                            <div class="card-avatar">${initials}</div>
+                            <div>
+                                <h2 style="font-size:1.4rem;font-weight:900;line-height:1.2;">${m.name}</h2>
+                                <div style="font-size:0.85rem;color:var(--accent);margin-top:4px;font-weight:600;">${m.family || 'Ansari Parivaar'}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-male"></i></div>
+                            <div>
+                                <div class="info-label">पिता का नाम</div>
+                                <div class="info-value">${m.father}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-female"></i></div>
+                            <div>
+                                <div class="info-label">माता का नाम</div>
+                                <div class="info-value">${motherDisplay}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-user-tie"></i></div>
+                            <div>
+                                <div class="info-label">दादा का नाम</div>
+                                <div class="info-value">${m.grandfather}</div>
+                            </div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div>
+                                <div class="info-label">पता</div>
+                                <div class="info-value">${m.address}, ${m.fullDistrict || m.district}, ${m.state}, ${m.country}</div>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px;">
+                            <div style="padding:12px;border-radius:10px;background:var(--card2);text-align:center;">
+                                <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;">जिला</div>
+                                <div style="font-weight:700;margin-top:2px;">${m.district}</div>
+                            </div>
+                            <div style="padding:12px;border-radius:10px;background:var(--card2);text-align:center;">
+                                <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;">राज्य</div>
+                                <div style="font-weight:700;margin-top:2px;">${m.state}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== मेंबर चिप्स =====
+        function renderChips() {
+            const container = document.getElementById('memberChips');
+            container.innerHTML = allMembers.map(m => `
+                <div class="member-chip" onclick="showMember('${m.name}')">
+                    <div class="chip-dot"></div>
+                    ${m.name}
+                </div>
+            `).join('');
+        }
+
+        // ===== स्टैट्स अपडेट =====
+        function updateStats() {
+            document.getElementById('statTotal').textContent = allMembers.length;
+            const families = [...new Set(allMembers.map(m => m.family || m.father))];
+            document.getElementById('statFamily').textContent = families.length;
+            const villages = [...new Set(allMembers.map(m => m.address))];
+            document.getElementById('statVillage').textContent = villages.length;
+            const states = [...new Set(allMembers.map(m => m.state))];
+            document.getElementById('statState').textContent = states.length;
+        }
+
+        // ===== लॉगिन सिस्टम =====
+        function openAddModal() {
+            if (!loggedInUser) {
+                document.getElementById('loginModal').classList.add('active');
+            } else {
+                document.getElementById('addModal').classList.add('active');
+            }
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+        }
+
+        // Google लॉगिन (सिम्युलेटेड)
+        function googleLogin() {
+            // Google OAuth की जगह एक सिम्युलेटेड फ्लो
+            const googleUser = {
+                name: "Google User",
+                email: "user@gmail.com",
+                method: "google",
+                initial: "G"
+            };
+            // वास्तविक OAuth के लिए Google Identity Services की जरूरत होती — यह UI डेमो है
+            const name = prompt_window("अपना Google नाम लिखें:");
+            if (name) {
+                googleUser.name = name;
+                googleUser.initial = name.charAt(0).toUpperCase();
+            }
+            loggedInUser = googleUser;
+            localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            closeLoginModal();
+            updateUserUI();
+            showToast(`${name || 'Google User'} सफलतापूर्वक लॉगिन हुए`, 'success');
+            // अब जोड़ने का मोडल खोलें
+            setTimeout(() => {
+                document.getElementById('addModal').classList.add('active');
+            }, 400);
+        }
+
+        // कस्टम प्रॉम्प्ट (alert/prompt नहीं)
+        function prompt_window(msg) {
+            const name = window.prompt(msg);
+            return name;
+        }
+
+        function guestLogin() {
+            const name = document.getElementById('guestNameInput').value.trim();
+            const email = document.getElementById('guestEmailInput').value.trim();
+            if (!name) {
+                showToast('कृपया अपना नाम लिखें', 'error');
+                return;
+            }
+            loggedInUser = {
+                name: name,
+                email: email || '',
+                method: "guest",
+                initial: name.charAt(0).toUpperCase()
+            };
+            localStorage.setItem('loggedInUser', JSON.stringify(loggedInUser));
+            closeLoginModal();
+            updateUserUI();
+            showToast(`${name}, आप सफलतापूर्वक लॉगिन हुए`, 'success');
+            setTimeout(() => {
+                document.getElementById('addModal').classList.add('active');
+            }, 400);
+        }
+
+        function logoutUser() {
+            loggedInUser = null;
+            localStorage.removeItem('loggedInUser');
+            updateUserUI();
+            showToast('लॉगआउट हो गया', 'info');
+        }
+
+        function updateUserUI() {
+            const badge = document.getElementById('userBadge');
+            if (loggedInUser) {
+                badge.classList.add('active');
+                document.getElementById('userAvatarSm').textContent = loggedInUser.initial;
+                document.getElementById('userNameNav').textContent = loggedInUser.name;
+            } else {
+                badge.classList.remove('active');
+            }
+        }
+
+        // ===== नया मेंबर सेव करें =====
+        function saveMember() {
+            if (!loggedInUser) {
+                showToast('पहले लॉगिन करें', 'error');
+                return;
+            }
+            const name = document.getElementById('addName').value.trim();
+            const father = document.getElementById('addFather').value.trim();
+            const mother = document.getElementById('addMother').value.trim();
+            const grandfather = document.getElementById('addGrandfather').value.trim();
+            const address = document.getElementById('addAddress').value.trim();
+            const district = document.getElementById('addDistrict').value.trim();
+            const state = document.getElementById('addState').value.trim();
+            const country = document.getElementById('addCountry').value.trim();
+
+            if (!name || !father) {
+                showToast('नाम और पिता का नाम जरूरी है', 'error');
+                return;
+            }
+
+            const newMember = {
+                name,
+                father,
+                mother: mother || 'Unknown',
+                grandfather: grandfather || '—',
+                address: address || '—',
+                district: district || '—',
+                fullDistrict: district || '—',
+                state: state || '—',
+                country: country || 'India',
+                family: father + ' Parivaar',
+                addedBy: loggedInUser.name
+            };
+
+            // डुप्लिकेट चेक
+            const exists = allMembers.some(m => m.name.toLowerCase() === name.toLowerCase());
+            if (exists) {
+                showToast('यह नाम पहले से मौजूद है', 'error');
+                return;
+            }
+
+            customMembers.push(newMember);
+            localStorage.setItem('customMembers', JSON.stringify(customMembers));
+            allMembers = [...defaultMembers, ...customMembers];
+
+            // फॉर्म रीसेट
+            document.getElementById('addName').value = '';
+            document.getElementById('addFather').value = '';
+            document.getElementById('addMother').value = '';
+            document.getElementById('addGrandfather').value = '';
+            document.getElementById('addAddress').value = '';
+            document.getElementById('addDistrict').value = '';
+            document.getElementById('addState').value = '';
+            document.getElementById('addCountry').value = 'India';
+
+            closeAddModal();
+            renderChips();
+            updateStats();
+            showToast(`${name} की जानकारी सेव हो गई`, 'success');
+
+            // नए मेंबर का कार्ड दिखाएं
+            displayResults([newMember]);
+        }
+
+        // ===== टोस्ट नोटिफिकेशन =====
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
+            const colors = { success: 'var(--green)', error: 'var(--red)', info: 'var(--accent)' };
+            toast.innerHTML = `
+                <i class="fas ${icons[type]}" style="color:${colors[type]};font-size:1.1rem;"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'toastOut 0.3s ease forwards';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ===== इनिशियलाइज़ =====
+        function init() {
+            renderChips();
+            updateStats();
+            updateUserUI();
+
+            // सभी मेंबर्स का परिचय दिखाएं (शुरुआत में)
+            displayResults(allMembers);
+        }
+
+        init();
+    </script>
+</body>
+</html>
